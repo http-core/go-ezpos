@@ -1,0 +1,168 @@
+openapi: 3.0.3
+info:
+  title: Ezpos Vendotek Terminal API
+  version: 1.0.0
+  description: HTTP/JSON клиент для безналичных продаж на терминале Vendotek ezpos
+  license: 
+    name: "MIT"
+    url: "https://opensource.org/licenses/MIT"
+    
+servers:
+  - url: '{scheme}://{host}:{port}'
+    variables:
+      scheme:
+        default: http
+      host:
+        default: 198.162.0.1
+      port:
+        default: "80"
+security:
+  - defaultApiKey: []
+paths:
+  /async/cashless/sale/card:
+    post:
+      operationId: cashlessSaleCard
+      summary: Безналичная продажа по карте
+      description: Запускает процесс безналичной продажи по карте на терминале Vendotek 
+      tags: [cashless]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SaleRequest'
+      responses:
+        '201':
+          description: Created, процесс запущен
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SaleResponse'
+        '400':
+          description: Bad Request
+        '404':
+          description: Not Found
+        '409':
+          description: Conflict
+        '500':
+          description: Internal Error
+  /async/cashless/sale/qr:
+    post:
+      operationId: cashlessSaleQR
+      summary: Безналичная продажа по QR-коду
+      description: Запускает процесс безналичной продажи по QR-коду на терминале Vendotek
+      tags: [cashless]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SaleRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SaleResponse'
+        '400':
+          description: Bad Request
+        '404':
+          description: Not Found
+        '409':
+          description: Conflict
+        '500':
+          description: Internal Error
+  /async/cashless/sale:
+    post:
+      operationId: cashlessSale
+      summary: "Безналичная продажа"
+      tags: [cashless]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SaleRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SaleResponse'
+        '400':
+          description: Bad Request
+        '404':
+          description: Not Found
+        '409':
+          description: Conflict
+        '500':
+          description: Internal Error
+components:
+  securitySchemes:
+    defaultApiKey:
+      description: API Key для аутентификации запросов
+      type: apiKey
+      name: api-key
+      in: header
+  schemas:
+    Product:
+      type: object
+      required: [name, id, cost]
+      properties:
+        name:
+          type: string
+          example: "Сникерс"
+        id:
+          type: integer
+          example: 1
+        cost:
+          type: number
+          format: float
+          example: 50.00
+        quantity:
+          type: number
+          format: float
+          default: 1.0
+          example: 2.0
+        mark_code:
+          type: string
+          example: ""
+        tag1212:
+          type: integer
+          default: 1
+          example: 1
+        vat:
+          type: string
+          enum: ["VAT20", "VAT10", "VAT20_120", "VAT10_110", "VAT0", "VATOff"]
+          default: "VATOff"
+    SaleRequest:
+      type: object
+      required: [id, amount]
+      properties:
+        id:
+          type: string
+          pattern: ^[a-zA-Z0-9]+$
+          example: "1"
+        amount:
+          type: number
+          format: float
+          example: 200.00
+        products:
+          type: array
+          items:
+            $ref: '#/components/schemas/Product'
+    SaleResponse:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: ["ok", "busy", "fail"]
+          example: "ok"
+        info:
+          type: string
+          example: "additional info"
+        additionalProp:
+          {}
