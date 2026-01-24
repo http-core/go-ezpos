@@ -13,19 +13,45 @@ type UnimplementedHandler struct{}
 
 var _ Handler = UnimplementedHandler{}
 
+// AsyncFiscal implements asyncFiscal operation.
+//
+// Starts fiscalization process for an operation by unique identifier.
+//
+// GET /async/fiscal
+func (UnimplementedHandler) AsyncFiscal(ctx context.Context, params AsyncFiscalParams) (r AsyncFiscalRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// CashlessReversal implements cashlessReversal operation.
+//
+// Performs a refund/reversal for a cashless sale operation.
+//
+// POST /async/cashless/reversal
+func (UnimplementedHandler) CashlessReversal(ctx context.Context, req *ReversalRequest, params CashlessReversalParams) (r CashlessReversalRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // CashlessSale implements cashlessSale operation.
 //
-// Безналичная продажа.
+// Cashless sale.
 //
 // POST /async/cashless/sale
 func (UnimplementedHandler) CashlessSale(ctx context.Context, req *SaleRequest) (r CashlessSaleRes, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
+// CashlessSaleCancel implements cashlessSaleCancel operation.
+//
+// Cancels an ongoing cashless sale operation by identifier.
+//
+// GET /async/cashless/sale/cancel
+func (UnimplementedHandler) CashlessSaleCancel(ctx context.Context, params CashlessSaleCancelParams) (r CashlessSaleCancelRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // CashlessSaleCard implements cashlessSaleCard operation.
 //
-// Запускает процесс безналичной продажи по карте на
-// терминале Vendotek.
+// Starts cashless sale process by card on Vendotek terminal.
 //
 // POST /async/cashless/sale/card
 func (UnimplementedHandler) CashlessSaleCard(ctx context.Context, req *SaleRequest) (r CashlessSaleCardRes, _ error) {
@@ -34,10 +60,36 @@ func (UnimplementedHandler) CashlessSaleCard(ctx context.Context, req *SaleReque
 
 // CashlessSaleQR implements cashlessSaleQR operation.
 //
-// Запускает процесс безналичной продажи по QR-коду на
-// терминале Vendotek.
+// Starts cashless sale process by QR code on Vendotek terminal.
 //
 // POST /async/cashless/sale/qr
 func (UnimplementedHandler) CashlessSaleQR(ctx context.Context, req *SaleRequest) (r CashlessSaleQRRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetSaleStatus implements getSaleStatus operation.
+//
+// Returns the current status of a sale operation by identifier.
+//
+// GET /sale
+func (UnimplementedHandler) GetSaleStatus(ctx context.Context, params GetSaleStatusParams) (r GetSaleStatusRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// GetStatus implements getStatus operation.
+//
+// Returns the current status of the terminal.
+//
+// GET /status
+func (UnimplementedHandler) GetStatus(ctx context.Context) (r GetStatusRes, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// ShowQr implements showQr operation.
+//
+// Displays a QR code with message on the terminal screen.
+//
+// POST /show/qr
+func (UnimplementedHandler) ShowQr(ctx context.Context, req *ShowQrRequest) (r ShowQrRes, _ error) {
 	return r, ht.ErrNotImplemented
 }

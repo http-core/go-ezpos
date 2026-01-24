@@ -9,8 +9,8 @@ import (
 	"time"
 
 	"github.com/go-faster/errors"
+	"github.com/ogen-go/ogen/conv"
 	ht "github.com/ogen-go/ogen/http"
-	"github.com/ogen-go/ogen/ogenerrors"
 	"github.com/ogen-go/ogen/otelogen"
 	"github.com/ogen-go/ogen/uri"
 	"go.opentelemetry.io/otel/attribute"
@@ -27,32 +27,65 @@ func trimTrailingSlashes(u *url.URL) {
 
 // Invoker invokes operations described by OpenAPI v3 specification.
 type Invoker interface {
+	// AsyncFiscal invokes asyncFiscal operation.
+	//
+	// Starts fiscalization process for an operation by unique identifier.
+	//
+	// GET /async/fiscal
+	AsyncFiscal(ctx context.Context, params AsyncFiscalParams) (AsyncFiscalRes, error)
+	// CashlessReversal invokes cashlessReversal operation.
+	//
+	// Performs a refund/reversal for a cashless sale operation.
+	//
+	// POST /async/cashless/reversal
+	CashlessReversal(ctx context.Context, request *ReversalRequest, params CashlessReversalParams) (CashlessReversalRes, error)
 	// CashlessSale invokes cashlessSale operation.
 	//
-	// Безналичная продажа.
+	// Cashless sale.
 	//
 	// POST /async/cashless/sale
 	CashlessSale(ctx context.Context, request *SaleRequest) (CashlessSaleRes, error)
+	// CashlessSaleCancel invokes cashlessSaleCancel operation.
+	//
+	// Cancels an ongoing cashless sale operation by identifier.
+	//
+	// GET /async/cashless/sale/cancel
+	CashlessSaleCancel(ctx context.Context, params CashlessSaleCancelParams) (CashlessSaleCancelRes, error)
 	// CashlessSaleCard invokes cashlessSaleCard operation.
 	//
-	// Запускает процесс безналичной продажи по карте на
-	// терминале Vendotek.
+	// Starts cashless sale process by card on Vendotek terminal.
 	//
 	// POST /async/cashless/sale/card
 	CashlessSaleCard(ctx context.Context, request *SaleRequest) (CashlessSaleCardRes, error)
 	// CashlessSaleQR invokes cashlessSaleQR operation.
 	//
-	// Запускает процесс безналичной продажи по QR-коду на
-	// терминале Vendotek.
+	// Starts cashless sale process by QR code on Vendotek terminal.
 	//
 	// POST /async/cashless/sale/qr
 	CashlessSaleQR(ctx context.Context, request *SaleRequest) (CashlessSaleQRRes, error)
+	// GetSaleStatus invokes getSaleStatus operation.
+	//
+	// Returns the current status of a sale operation by identifier.
+	//
+	// GET /sale
+	GetSaleStatus(ctx context.Context, params GetSaleStatusParams) (GetSaleStatusRes, error)
+	// GetStatus invokes getStatus operation.
+	//
+	// Returns the current status of the terminal.
+	//
+	// GET /status
+	GetStatus(ctx context.Context) (GetStatusRes, error)
+	// ShowQr invokes showQr operation.
+	//
+	// Displays a QR code with message on the terminal screen.
+	//
+	// POST /show/qr
+	ShowQr(ctx context.Context, request *ShowQrRequest) (ShowQrRes, error)
 }
 
 // Client implements OAS client.
 type Client struct {
 	serverURL *url.URL
-	sec       SecuritySource
 	baseClient
 }
 
@@ -61,7 +94,7 @@ var _ Handler = struct {
 }{}
 
 // NewClient initializes new Client defined by OAS.
-func NewClient(serverURL string, sec SecuritySource, opts ...ClientOption) (*Client, error) {
+func NewClient(serverURL string, opts ...ClientOption) (*Client, error) {
 	u, err := url.Parse(serverURL)
 	if err != nil {
 		return nil, err
@@ -74,7 +107,6 @@ func NewClient(serverURL string, sec SecuritySource, opts ...ClientOption) (*Cli
 	}
 	return &Client{
 		serverURL:  u,
-		sec:        sec,
 		baseClient: c,
 	}, nil
 }
@@ -94,9 +126,194 @@ func (c *Client) requestURL(ctx context.Context) *url.URL {
 	return u
 }
 
+// AsyncFiscal invokes asyncFiscal operation.
+//
+// Starts fiscalization process for an operation by unique identifier.
+//
+// GET /async/fiscal
+func (c *Client) AsyncFiscal(ctx context.Context, params AsyncFiscalParams) (AsyncFiscalRes, error) {
+	res, err := c.sendAsyncFiscal(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendAsyncFiscal(ctx context.Context, params AsyncFiscalParams) (res AsyncFiscalRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("asyncFiscal"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/async/fiscal"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, AsyncFiscalOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/async/fiscal"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "id" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "id",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			return e.EncodeValue(conv.StringToString(params.ID))
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	defer resp.Body.Close()
+
+	stage = "DecodeResponse"
+	result, err := decodeAsyncFiscalResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// CashlessReversal invokes cashlessReversal operation.
+//
+// Performs a refund/reversal for a cashless sale operation.
+//
+// POST /async/cashless/reversal
+func (c *Client) CashlessReversal(ctx context.Context, request *ReversalRequest, params CashlessReversalParams) (CashlessReversalRes, error) {
+	res, err := c.sendCashlessReversal(ctx, request, params)
+	return res, err
+}
+
+func (c *Client) sendCashlessReversal(ctx context.Context, request *ReversalRequest, params CashlessReversalParams) (res CashlessReversalRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("cashlessReversal"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/async/cashless/reversal"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, CashlessReversalOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/async/cashless/reversal"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "id" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "id",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			return e.EncodeValue(conv.StringToString(params.ID))
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeCashlessReversalRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	defer resp.Body.Close()
+
+	stage = "DecodeResponse"
+	result, err := decodeCashlessReversalResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // CashlessSale invokes cashlessSale operation.
 //
-// Безналичная продажа.
+// Cashless sale.
 //
 // POST /async/cashless/sale
 func (c *Client) CashlessSale(ctx context.Context, request *SaleRequest) (CashlessSaleRes, error) {
@@ -154,39 +371,6 @@ func (c *Client) sendCashlessSale(ctx context.Context, request *SaleRequest) (re
 		return res, errors.Wrap(err, "encode request")
 	}
 
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:DefaultApiKey"
-			switch err := c.securityDefaultApiKey(ctx, CashlessSaleOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"DefaultApiKey\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
 	stage = "SendRequest"
 	resp, err := c.cfg.Client.Do(r)
 	if err != nil {
@@ -203,10 +387,100 @@ func (c *Client) sendCashlessSale(ctx context.Context, request *SaleRequest) (re
 	return result, nil
 }
 
+// CashlessSaleCancel invokes cashlessSaleCancel operation.
+//
+// Cancels an ongoing cashless sale operation by identifier.
+//
+// GET /async/cashless/sale/cancel
+func (c *Client) CashlessSaleCancel(ctx context.Context, params CashlessSaleCancelParams) (CashlessSaleCancelRes, error) {
+	res, err := c.sendCashlessSaleCancel(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendCashlessSaleCancel(ctx context.Context, params CashlessSaleCancelParams) (res CashlessSaleCancelRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("cashlessSaleCancel"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/async/cashless/sale/cancel"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, CashlessSaleCancelOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/async/cashless/sale/cancel"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "id" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "id",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			return e.EncodeValue(conv.StringToString(params.ID))
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	defer resp.Body.Close()
+
+	stage = "DecodeResponse"
+	result, err := decodeCashlessSaleCancelResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // CashlessSaleCard invokes cashlessSaleCard operation.
 //
-// Запускает процесс безналичной продажи по карте на
-// терминале Vendotek.
+// Starts cashless sale process by card on Vendotek terminal.
 //
 // POST /async/cashless/sale/card
 func (c *Client) CashlessSaleCard(ctx context.Context, request *SaleRequest) (CashlessSaleCardRes, error) {
@@ -264,39 +538,6 @@ func (c *Client) sendCashlessSaleCard(ctx context.Context, request *SaleRequest)
 		return res, errors.Wrap(err, "encode request")
 	}
 
-	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:DefaultApiKey"
-			switch err := c.securityDefaultApiKey(ctx, CashlessSaleCardOperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"DefaultApiKey\"")
-			}
-		}
-
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
-		}
-	}
-
 	stage = "SendRequest"
 	resp, err := c.cfg.Client.Do(r)
 	if err != nil {
@@ -315,8 +556,7 @@ func (c *Client) sendCashlessSaleCard(ctx context.Context, request *SaleRequest)
 
 // CashlessSaleQR invokes cashlessSaleQR operation.
 //
-// Запускает процесс безналичной продажи по QR-коду на
-// терминале Vendotek.
+// Starts cashless sale process by QR code on Vendotek terminal.
 //
 // POST /async/cashless/sale/qr
 func (c *Client) CashlessSaleQR(ctx context.Context, request *SaleRequest) (CashlessSaleQRRes, error) {
@@ -374,37 +614,95 @@ func (c *Client) sendCashlessSaleQR(ctx context.Context, request *SaleRequest) (
 		return res, errors.Wrap(err, "encode request")
 	}
 
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	defer resp.Body.Close()
+
+	stage = "DecodeResponse"
+	result, err := decodeCashlessSaleQRResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// GetSaleStatus invokes getSaleStatus operation.
+//
+// Returns the current status of a sale operation by identifier.
+//
+// GET /sale
+func (c *Client) GetSaleStatus(ctx context.Context, params GetSaleStatusParams) (GetSaleStatusRes, error) {
+	res, err := c.sendGetSaleStatus(ctx, params)
+	return res, err
+}
+
+func (c *Client) sendGetSaleStatus(ctx context.Context, params GetSaleStatusParams) (res GetSaleStatusRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("getSaleStatus"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/sale"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, GetSaleStatusOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/sale"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
 	{
-		type bitset = [1]uint8
-		var satisfied bitset
-		{
-			stage = "Security:DefaultApiKey"
-			switch err := c.securityDefaultApiKey(ctx, CashlessSaleQROperation, r); {
-			case err == nil: // if NO error
-				satisfied[0] |= 1 << 0
-			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
-				// Skip this security.
-			default:
-				return res, errors.Wrap(err, "security \"DefaultApiKey\"")
-			}
+		// Encode "id" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "id",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
 		}
 
-		if ok := func() bool {
-		nextRequirement:
-			for _, requirement := range []bitset{
-				{0b00000001},
-			} {
-				for i, mask := range requirement {
-					if satisfied[i]&mask != mask {
-						continue nextRequirement
-					}
-				}
-				return true
-			}
-			return false
-		}(); !ok {
-			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			return e.EncodeValue(conv.StringToString(params.ID))
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
 		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
 	}
 
 	stage = "SendRequest"
@@ -415,7 +713,156 @@ func (c *Client) sendCashlessSaleQR(ctx context.Context, request *SaleRequest) (
 	defer resp.Body.Close()
 
 	stage = "DecodeResponse"
-	result, err := decodeCashlessSaleQRResponse(resp)
+	result, err := decodeGetSaleStatusResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// GetStatus invokes getStatus operation.
+//
+// Returns the current status of the terminal.
+//
+// GET /status
+func (c *Client) GetStatus(ctx context.Context) (GetStatusRes, error) {
+	res, err := c.sendGetStatus(ctx)
+	return res, err
+}
+
+func (c *Client) sendGetStatus(ctx context.Context) (res GetStatusRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("getStatus"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/status"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, GetStatusOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/status"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	defer resp.Body.Close()
+
+	stage = "DecodeResponse"
+	result, err := decodeGetStatusResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// ShowQr invokes showQr operation.
+//
+// Displays a QR code with message on the terminal screen.
+//
+// POST /show/qr
+func (c *Client) ShowQr(ctx context.Context, request *ShowQrRequest) (ShowQrRes, error) {
+	res, err := c.sendShowQr(ctx, request)
+	return res, err
+}
+
+func (c *Client) sendShowQr(ctx context.Context, request *ShowQrRequest) (res ShowQrRes, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("showQr"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/show/qr"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, ShowQrOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	stage = "BuildURL"
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/show/qr"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeShowQrRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "SendRequest"
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	defer resp.Body.Close()
+
+	stage = "DecodeResponse"
+	result, err := decodeShowQrResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

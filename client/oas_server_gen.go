@@ -8,45 +8,77 @@ import (
 
 // Handler handles operations described by OpenAPI v3 specification.
 type Handler interface {
+	// AsyncFiscal implements asyncFiscal operation.
+	//
+	// Starts fiscalization process for an operation by unique identifier.
+	//
+	// GET /async/fiscal
+	AsyncFiscal(ctx context.Context, params AsyncFiscalParams) (AsyncFiscalRes, error)
+	// CashlessReversal implements cashlessReversal operation.
+	//
+	// Performs a refund/reversal for a cashless sale operation.
+	//
+	// POST /async/cashless/reversal
+	CashlessReversal(ctx context.Context, req *ReversalRequest, params CashlessReversalParams) (CashlessReversalRes, error)
 	// CashlessSale implements cashlessSale operation.
 	//
-	// Безналичная продажа.
+	// Cashless sale.
 	//
 	// POST /async/cashless/sale
 	CashlessSale(ctx context.Context, req *SaleRequest) (CashlessSaleRes, error)
+	// CashlessSaleCancel implements cashlessSaleCancel operation.
+	//
+	// Cancels an ongoing cashless sale operation by identifier.
+	//
+	// GET /async/cashless/sale/cancel
+	CashlessSaleCancel(ctx context.Context, params CashlessSaleCancelParams) (CashlessSaleCancelRes, error)
 	// CashlessSaleCard implements cashlessSaleCard operation.
 	//
-	// Запускает процесс безналичной продажи по карте на
-	// терминале Vendotek.
+	// Starts cashless sale process by card on Vendotek terminal.
 	//
 	// POST /async/cashless/sale/card
 	CashlessSaleCard(ctx context.Context, req *SaleRequest) (CashlessSaleCardRes, error)
 	// CashlessSaleQR implements cashlessSaleQR operation.
 	//
-	// Запускает процесс безналичной продажи по QR-коду на
-	// терминале Vendotek.
+	// Starts cashless sale process by QR code on Vendotek terminal.
 	//
 	// POST /async/cashless/sale/qr
 	CashlessSaleQR(ctx context.Context, req *SaleRequest) (CashlessSaleQRRes, error)
+	// GetSaleStatus implements getSaleStatus operation.
+	//
+	// Returns the current status of a sale operation by identifier.
+	//
+	// GET /sale
+	GetSaleStatus(ctx context.Context, params GetSaleStatusParams) (GetSaleStatusRes, error)
+	// GetStatus implements getStatus operation.
+	//
+	// Returns the current status of the terminal.
+	//
+	// GET /status
+	GetStatus(ctx context.Context) (GetStatusRes, error)
+	// ShowQr implements showQr operation.
+	//
+	// Displays a QR code with message on the terminal screen.
+	//
+	// POST /show/qr
+	ShowQr(ctx context.Context, req *ShowQrRequest) (ShowQrRes, error)
 }
 
 // Server implements http server based on OpenAPI v3 specification and
 // calls Handler to handle requests.
 type Server struct {
-	h   Handler
-	sec SecurityHandler
+	h Handler
 	baseServer
 }
 
 // NewServer creates new Server.
-func NewServer(h Handler, sec SecurityHandler, opts ...ServerOption) (*Server, error) {
+func NewServer(h Handler, opts ...ServerOption) (*Server, error) {
 	s, err := newServerConfig(opts...).baseServer()
 	if err != nil {
 		return nil, err
 	}
 	return &Server{
 		h:          h,
-		sec:        sec,
 		baseServer: s,
 	}, nil
 }

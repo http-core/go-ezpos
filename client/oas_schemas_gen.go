@@ -4,13 +4,77 @@ package ezpos
 
 import (
 	"github.com/go-faster/errors"
-	"github.com/go-faster/jx"
 )
+
+// AsyncFiscalBadRequest is response for AsyncFiscal operation.
+type AsyncFiscalBadRequest struct{}
+
+func (*AsyncFiscalBadRequest) asyncFiscalRes() {}
+
+// AsyncFiscalConflict is response for AsyncFiscal operation.
+type AsyncFiscalConflict struct{}
+
+func (*AsyncFiscalConflict) asyncFiscalRes() {}
+
+// AsyncFiscalInternalServerError is response for AsyncFiscal operation.
+type AsyncFiscalInternalServerError struct{}
+
+func (*AsyncFiscalInternalServerError) asyncFiscalRes() {}
+
+// AsyncFiscalMethodNotAllowed is response for AsyncFiscal operation.
+type AsyncFiscalMethodNotAllowed struct{}
+
+func (*AsyncFiscalMethodNotAllowed) asyncFiscalRes() {}
+
+// AsyncFiscalNotFound is response for AsyncFiscal operation.
+type AsyncFiscalNotFound struct{}
+
+func (*AsyncFiscalNotFound) asyncFiscalRes() {}
+
+// CashlessReversalBadRequest is response for CashlessReversal operation.
+type CashlessReversalBadRequest struct{}
+
+func (*CashlessReversalBadRequest) cashlessReversalRes() {}
+
+// CashlessReversalForbidden is response for CashlessReversal operation.
+type CashlessReversalForbidden struct{}
+
+func (*CashlessReversalForbidden) cashlessReversalRes() {}
+
+// CashlessReversalInternalServerError is response for CashlessReversal operation.
+type CashlessReversalInternalServerError struct{}
+
+func (*CashlessReversalInternalServerError) cashlessReversalRes() {}
+
+// CashlessReversalNotFound is response for CashlessReversal operation.
+type CashlessReversalNotFound struct{}
+
+func (*CashlessReversalNotFound) cashlessReversalRes() {}
 
 // CashlessSaleBadRequest is response for CashlessSale operation.
 type CashlessSaleBadRequest struct{}
 
 func (*CashlessSaleBadRequest) cashlessSaleRes() {}
+
+// CashlessSaleCancelBadRequest is response for CashlessSaleCancel operation.
+type CashlessSaleCancelBadRequest struct{}
+
+func (*CashlessSaleCancelBadRequest) cashlessSaleCancelRes() {}
+
+// CashlessSaleCancelForbidden is response for CashlessSaleCancel operation.
+type CashlessSaleCancelForbidden struct{}
+
+func (*CashlessSaleCancelForbidden) cashlessSaleCancelRes() {}
+
+// CashlessSaleCancelInternalServerError is response for CashlessSaleCancel operation.
+type CashlessSaleCancelInternalServerError struct{}
+
+func (*CashlessSaleCancelInternalServerError) cashlessSaleCancelRes() {}
+
+// CashlessSaleCancelNotFound is response for CashlessSaleCancel operation.
+type CashlessSaleCancelNotFound struct{}
+
+func (*CashlessSaleCancelNotFound) cashlessSaleCancelRes() {}
 
 // CashlessSaleCardBadRequest is response for CashlessSaleCard operation.
 type CashlessSaleCardBadRequest struct{}
@@ -67,29 +131,146 @@ type CashlessSaleQRNotFound struct{}
 
 func (*CashlessSaleQRNotFound) cashlessSaleQRRes() {}
 
-type DefaultApiKey struct {
-	APIKey string
-	Roles  []string
+// Ref: #/components/schemas/FiscalResponse
+type FiscalResponse struct {
+	Status FiscalResponseStatus `json:"status"`
+	Info   OptString            `json:"info"`
 }
 
-// GetAPIKey returns the value of APIKey.
-func (s *DefaultApiKey) GetAPIKey() string {
-	return s.APIKey
+// GetStatus returns the value of Status.
+func (s *FiscalResponse) GetStatus() FiscalResponseStatus {
+	return s.Status
 }
 
-// GetRoles returns the value of Roles.
-func (s *DefaultApiKey) GetRoles() []string {
-	return s.Roles
+// GetInfo returns the value of Info.
+func (s *FiscalResponse) GetInfo() OptString {
+	return s.Info
 }
 
-// SetAPIKey sets the value of APIKey.
-func (s *DefaultApiKey) SetAPIKey(val string) {
-	s.APIKey = val
+// SetStatus sets the value of Status.
+func (s *FiscalResponse) SetStatus(val FiscalResponseStatus) {
+	s.Status = val
 }
 
-// SetRoles sets the value of Roles.
-func (s *DefaultApiKey) SetRoles(val []string) {
-	s.Roles = val
+// SetInfo sets the value of Info.
+func (s *FiscalResponse) SetInfo(val OptString) {
+	s.Info = val
+}
+
+func (*FiscalResponse) asyncFiscalRes() {}
+
+type FiscalResponseStatus string
+
+const (
+	FiscalResponseStatusOk   FiscalResponseStatus = "ok"
+	FiscalResponseStatusBusy FiscalResponseStatus = "busy"
+	FiscalResponseStatusFail FiscalResponseStatus = "fail"
+)
+
+// AllValues returns all FiscalResponseStatus values.
+func (FiscalResponseStatus) AllValues() []FiscalResponseStatus {
+	return []FiscalResponseStatus{
+		FiscalResponseStatusOk,
+		FiscalResponseStatusBusy,
+		FiscalResponseStatusFail,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s FiscalResponseStatus) MarshalText() ([]byte, error) {
+	switch s {
+	case FiscalResponseStatusOk:
+		return []byte(s), nil
+	case FiscalResponseStatusBusy:
+		return []byte(s), nil
+	case FiscalResponseStatusFail:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *FiscalResponseStatus) UnmarshalText(data []byte) error {
+	switch FiscalResponseStatus(data) {
+	case FiscalResponseStatusOk:
+		*s = FiscalResponseStatusOk
+		return nil
+	case FiscalResponseStatusBusy:
+		*s = FiscalResponseStatusBusy
+		return nil
+	case FiscalResponseStatusFail:
+		*s = FiscalResponseStatusFail
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// GetSaleStatusBadRequest is response for GetSaleStatus operation.
+type GetSaleStatusBadRequest struct{}
+
+func (*GetSaleStatusBadRequest) getSaleStatusRes() {}
+
+// GetSaleStatusInternalServerError is response for GetSaleStatus operation.
+type GetSaleStatusInternalServerError struct{}
+
+func (*GetSaleStatusInternalServerError) getSaleStatusRes() {}
+
+// GetSaleStatusNotFound is response for GetSaleStatus operation.
+type GetSaleStatusNotFound struct{}
+
+func (*GetSaleStatusNotFound) getSaleStatusRes() {}
+
+// GetStatusInternalServerError is response for GetStatus operation.
+type GetStatusInternalServerError struct{}
+
+func (*GetStatusInternalServerError) getStatusRes() {}
+
+// NewOptBool returns new OptBool with value set to v.
+func NewOptBool(v bool) OptBool {
+	return OptBool{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptBool is optional bool.
+type OptBool struct {
+	Value bool
+	Set   bool
+}
+
+// IsSet returns true if OptBool was set.
+func (o OptBool) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptBool) Reset() {
+	var v bool
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptBool) SetTo(v bool) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptBool) Get() (v bool, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptBool) Or(d bool) bool {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
 }
 
 // NewOptFloat32 returns new OptFloat32 with value set to v.
@@ -224,6 +405,144 @@ func (o OptProductVat) Get() (v ProductVat, ok bool) {
 
 // Or returns value if set, or given parameter if does not.
 func (o OptProductVat) Or(d ProductVat) ProductVat {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSaleStatusResponseType returns new OptSaleStatusResponseType with value set to v.
+func NewOptSaleStatusResponseType(v SaleStatusResponseType) OptSaleStatusResponseType {
+	return OptSaleStatusResponseType{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSaleStatusResponseType is optional SaleStatusResponseType.
+type OptSaleStatusResponseType struct {
+	Value SaleStatusResponseType
+	Set   bool
+}
+
+// IsSet returns true if OptSaleStatusResponseType was set.
+func (o OptSaleStatusResponseType) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSaleStatusResponseType) Reset() {
+	var v SaleStatusResponseType
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSaleStatusResponseType) SetTo(v SaleStatusResponseType) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSaleStatusResponseType) Get() (v SaleStatusResponseType, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSaleStatusResponseType) Or(d SaleStatusResponseType) SaleStatusResponseType {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSlip returns new OptSlip with value set to v.
+func NewOptSlip(v Slip) OptSlip {
+	return OptSlip{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSlip is optional Slip.
+type OptSlip struct {
+	Value Slip
+	Set   bool
+}
+
+// IsSet returns true if OptSlip was set.
+func (o OptSlip) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSlip) Reset() {
+	var v Slip
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSlip) SetTo(v Slip) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSlip) Get() (v Slip, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSlip) Or(d Slip) Slip {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSlipPosEntryMode returns new OptSlipPosEntryMode with value set to v.
+func NewOptSlipPosEntryMode(v SlipPosEntryMode) OptSlipPosEntryMode {
+	return OptSlipPosEntryMode{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSlipPosEntryMode is optional SlipPosEntryMode.
+type OptSlipPosEntryMode struct {
+	Value SlipPosEntryMode
+	Set   bool
+}
+
+// IsSet returns true if OptSlipPosEntryMode was set.
+func (o OptSlipPosEntryMode) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSlipPosEntryMode) Reset() {
+	var v SlipPosEntryMode
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSlipPosEntryMode) SetTo(v SlipPosEntryMode) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSlipPosEntryMode) Get() (v SlipPosEntryMode, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSlipPosEntryMode) Or(d SlipPosEntryMode) SlipPosEntryMode {
 	if v, ok := o.Get(); ok {
 		return v
 	}
@@ -426,6 +745,32 @@ func (s *ProductVat) UnmarshalText(data []byte) error {
 	}
 }
 
+// Ref: #/components/schemas/ReversalRequest
+type ReversalRequest struct {
+	Amount   float32   `json:"amount"`
+	Products []Product `json:"products"`
+}
+
+// GetAmount returns the value of Amount.
+func (s *ReversalRequest) GetAmount() float32 {
+	return s.Amount
+}
+
+// GetProducts returns the value of Products.
+func (s *ReversalRequest) GetProducts() []Product {
+	return s.Products
+}
+
+// SetAmount sets the value of Amount.
+func (s *ReversalRequest) SetAmount(val float32) {
+	s.Amount = val
+}
+
+// SetProducts sets the value of Products.
+func (s *ReversalRequest) SetProducts(val []Product) {
+	s.Products = val
+}
+
 // Ref: #/components/schemas/SaleRequest
 type SaleRequest struct {
 	ID       string    `json:"id"`
@@ -465,9 +810,8 @@ func (s *SaleRequest) SetProducts(val []Product) {
 
 // Ref: #/components/schemas/SaleResponse
 type SaleResponse struct {
-	Status         SaleResponseStatus `json:"status"`
-	Info           OptString          `json:"info"`
-	AdditionalProp jx.Raw             `json:"additionalProp"`
+	Status SaleResponseStatus `json:"status"`
+	Info   OptString          `json:"info"`
 }
 
 // GetStatus returns the value of Status.
@@ -480,11 +824,6 @@ func (s *SaleResponse) GetInfo() OptString {
 	return s.Info
 }
 
-// GetAdditionalProp returns the value of AdditionalProp.
-func (s *SaleResponse) GetAdditionalProp() jx.Raw {
-	return s.AdditionalProp
-}
-
 // SetStatus sets the value of Status.
 func (s *SaleResponse) SetStatus(val SaleResponseStatus) {
 	s.Status = val
@@ -495,14 +834,11 @@ func (s *SaleResponse) SetInfo(val OptString) {
 	s.Info = val
 }
 
-// SetAdditionalProp sets the value of AdditionalProp.
-func (s *SaleResponse) SetAdditionalProp(val jx.Raw) {
-	s.AdditionalProp = val
-}
-
-func (*SaleResponse) cashlessSaleCardRes() {}
-func (*SaleResponse) cashlessSaleQRRes()   {}
-func (*SaleResponse) cashlessSaleRes()     {}
+func (*SaleResponse) cashlessReversalRes()   {}
+func (*SaleResponse) cashlessSaleCancelRes() {}
+func (*SaleResponse) cashlessSaleCardRes()   {}
+func (*SaleResponse) cashlessSaleQRRes()     {}
+func (*SaleResponse) cashlessSaleRes()       {}
 
 type SaleResponseStatus string
 
@@ -546,6 +882,605 @@ func (s *SaleResponseStatus) UnmarshalText(data []byte) error {
 		return nil
 	case SaleResponseStatusFail:
 		*s = SaleResponseStatusFail
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/SaleStatusResponse
+type SaleStatusResponse struct {
+	Status   SaleStatusResponseStatus  `json:"status"`
+	Info     OptString                 `json:"info"`
+	FiscalQr OptString                 `json:"fiscal_qr"`
+	Type     OptSaleStatusResponseType `json:"type"`
+	Slip     OptSlip                   `json:"slip"`
+}
+
+// GetStatus returns the value of Status.
+func (s *SaleStatusResponse) GetStatus() SaleStatusResponseStatus {
+	return s.Status
+}
+
+// GetInfo returns the value of Info.
+func (s *SaleStatusResponse) GetInfo() OptString {
+	return s.Info
+}
+
+// GetFiscalQr returns the value of FiscalQr.
+func (s *SaleStatusResponse) GetFiscalQr() OptString {
+	return s.FiscalQr
+}
+
+// GetType returns the value of Type.
+func (s *SaleStatusResponse) GetType() OptSaleStatusResponseType {
+	return s.Type
+}
+
+// GetSlip returns the value of Slip.
+func (s *SaleStatusResponse) GetSlip() OptSlip {
+	return s.Slip
+}
+
+// SetStatus sets the value of Status.
+func (s *SaleStatusResponse) SetStatus(val SaleStatusResponseStatus) {
+	s.Status = val
+}
+
+// SetInfo sets the value of Info.
+func (s *SaleStatusResponse) SetInfo(val OptString) {
+	s.Info = val
+}
+
+// SetFiscalQr sets the value of FiscalQr.
+func (s *SaleStatusResponse) SetFiscalQr(val OptString) {
+	s.FiscalQr = val
+}
+
+// SetType sets the value of Type.
+func (s *SaleStatusResponse) SetType(val OptSaleStatusResponseType) {
+	s.Type = val
+}
+
+// SetSlip sets the value of Slip.
+func (s *SaleStatusResponse) SetSlip(val OptSlip) {
+	s.Slip = val
+}
+
+func (*SaleStatusResponse) getSaleStatusRes() {}
+
+type SaleStatusResponseStatus string
+
+const (
+	SaleStatusResponseStatusCreated       SaleStatusResponseStatus = "created"
+	SaleStatusResponseStatusWaitForCard   SaleStatusResponseStatus = "wait_for_card"
+	SaleStatusResponseStatusInProgress    SaleStatusResponseStatus = "in_progress"
+	SaleStatusResponseStatusCompleted     SaleStatusResponseStatus = "completed"
+	SaleStatusResponseStatusFiscalization SaleStatusResponseStatus = "fiscalization"
+	SaleStatusResponseStatusFiscalized    SaleStatusResponseStatus = "fiscalized"
+	SaleStatusResponseStatusReverted      SaleStatusResponseStatus = "reverted"
+	SaleStatusResponseStatusFail          SaleStatusResponseStatus = "fail"
+)
+
+// AllValues returns all SaleStatusResponseStatus values.
+func (SaleStatusResponseStatus) AllValues() []SaleStatusResponseStatus {
+	return []SaleStatusResponseStatus{
+		SaleStatusResponseStatusCreated,
+		SaleStatusResponseStatusWaitForCard,
+		SaleStatusResponseStatusInProgress,
+		SaleStatusResponseStatusCompleted,
+		SaleStatusResponseStatusFiscalization,
+		SaleStatusResponseStatusFiscalized,
+		SaleStatusResponseStatusReverted,
+		SaleStatusResponseStatusFail,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SaleStatusResponseStatus) MarshalText() ([]byte, error) {
+	switch s {
+	case SaleStatusResponseStatusCreated:
+		return []byte(s), nil
+	case SaleStatusResponseStatusWaitForCard:
+		return []byte(s), nil
+	case SaleStatusResponseStatusInProgress:
+		return []byte(s), nil
+	case SaleStatusResponseStatusCompleted:
+		return []byte(s), nil
+	case SaleStatusResponseStatusFiscalization:
+		return []byte(s), nil
+	case SaleStatusResponseStatusFiscalized:
+		return []byte(s), nil
+	case SaleStatusResponseStatusReverted:
+		return []byte(s), nil
+	case SaleStatusResponseStatusFail:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SaleStatusResponseStatus) UnmarshalText(data []byte) error {
+	switch SaleStatusResponseStatus(data) {
+	case SaleStatusResponseStatusCreated:
+		*s = SaleStatusResponseStatusCreated
+		return nil
+	case SaleStatusResponseStatusWaitForCard:
+		*s = SaleStatusResponseStatusWaitForCard
+		return nil
+	case SaleStatusResponseStatusInProgress:
+		*s = SaleStatusResponseStatusInProgress
+		return nil
+	case SaleStatusResponseStatusCompleted:
+		*s = SaleStatusResponseStatusCompleted
+		return nil
+	case SaleStatusResponseStatusFiscalization:
+		*s = SaleStatusResponseStatusFiscalization
+		return nil
+	case SaleStatusResponseStatusFiscalized:
+		*s = SaleStatusResponseStatusFiscalized
+		return nil
+	case SaleStatusResponseStatusReverted:
+		*s = SaleStatusResponseStatusReverted
+		return nil
+	case SaleStatusResponseStatusFail:
+		*s = SaleStatusResponseStatusFail
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type SaleStatusResponseType string
+
+const (
+	SaleStatusResponseTypeCard SaleStatusResponseType = "card"
+	SaleStatusResponseTypeQr   SaleStatusResponseType = "qr"
+)
+
+// AllValues returns all SaleStatusResponseType values.
+func (SaleStatusResponseType) AllValues() []SaleStatusResponseType {
+	return []SaleStatusResponseType{
+		SaleStatusResponseTypeCard,
+		SaleStatusResponseTypeQr,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SaleStatusResponseType) MarshalText() ([]byte, error) {
+	switch s {
+	case SaleStatusResponseTypeCard:
+		return []byte(s), nil
+	case SaleStatusResponseTypeQr:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SaleStatusResponseType) UnmarshalText(data []byte) error {
+	switch SaleStatusResponseType(data) {
+	case SaleStatusResponseTypeCard:
+		*s = SaleStatusResponseTypeCard
+		return nil
+	case SaleStatusResponseTypeQr:
+		*s = SaleStatusResponseTypeQr
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// ShowQrBadRequest is response for ShowQr operation.
+type ShowQrBadRequest struct{}
+
+func (*ShowQrBadRequest) showQrRes() {}
+
+// ShowQrInternalServerError is response for ShowQr operation.
+type ShowQrInternalServerError struct{}
+
+func (*ShowQrInternalServerError) showQrRes() {}
+
+// ShowQrMethodNotAllowed is response for ShowQr operation.
+type ShowQrMethodNotAllowed struct{}
+
+func (*ShowQrMethodNotAllowed) showQrRes() {}
+
+// Ref: #/components/schemas/ShowQrRequest
+type ShowQrRequest struct {
+	Message        string  `json:"message"`
+	Qr             string  `json:"qr"`
+	ShowTimeSec    OptInt  `json:"show_time_sec"`
+	ContinueButton OptBool `json:"continue_button"`
+}
+
+// GetMessage returns the value of Message.
+func (s *ShowQrRequest) GetMessage() string {
+	return s.Message
+}
+
+// GetQr returns the value of Qr.
+func (s *ShowQrRequest) GetQr() string {
+	return s.Qr
+}
+
+// GetShowTimeSec returns the value of ShowTimeSec.
+func (s *ShowQrRequest) GetShowTimeSec() OptInt {
+	return s.ShowTimeSec
+}
+
+// GetContinueButton returns the value of ContinueButton.
+func (s *ShowQrRequest) GetContinueButton() OptBool {
+	return s.ContinueButton
+}
+
+// SetMessage sets the value of Message.
+func (s *ShowQrRequest) SetMessage(val string) {
+	s.Message = val
+}
+
+// SetQr sets the value of Qr.
+func (s *ShowQrRequest) SetQr(val string) {
+	s.Qr = val
+}
+
+// SetShowTimeSec sets the value of ShowTimeSec.
+func (s *ShowQrRequest) SetShowTimeSec(val OptInt) {
+	s.ShowTimeSec = val
+}
+
+// SetContinueButton sets the value of ContinueButton.
+func (s *ShowQrRequest) SetContinueButton(val OptBool) {
+	s.ContinueButton = val
+}
+
+// Ref: #/components/schemas/ShowQrResponse
+type ShowQrResponse struct {
+	Status ShowQrResponseStatus `json:"status"`
+	Info   OptString            `json:"info"`
+}
+
+// GetStatus returns the value of Status.
+func (s *ShowQrResponse) GetStatus() ShowQrResponseStatus {
+	return s.Status
+}
+
+// GetInfo returns the value of Info.
+func (s *ShowQrResponse) GetInfo() OptString {
+	return s.Info
+}
+
+// SetStatus sets the value of Status.
+func (s *ShowQrResponse) SetStatus(val ShowQrResponseStatus) {
+	s.Status = val
+}
+
+// SetInfo sets the value of Info.
+func (s *ShowQrResponse) SetInfo(val OptString) {
+	s.Info = val
+}
+
+func (*ShowQrResponse) showQrRes() {}
+
+type ShowQrResponseStatus string
+
+const (
+	ShowQrResponseStatusOk   ShowQrResponseStatus = "ok"
+	ShowQrResponseStatusFail ShowQrResponseStatus = "fail"
+)
+
+// AllValues returns all ShowQrResponseStatus values.
+func (ShowQrResponseStatus) AllValues() []ShowQrResponseStatus {
+	return []ShowQrResponseStatus{
+		ShowQrResponseStatusOk,
+		ShowQrResponseStatusFail,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ShowQrResponseStatus) MarshalText() ([]byte, error) {
+	switch s {
+	case ShowQrResponseStatusOk:
+		return []byte(s), nil
+	case ShowQrResponseStatusFail:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ShowQrResponseStatus) UnmarshalText(data []byte) error {
+	switch ShowQrResponseStatus(data) {
+	case ShowQrResponseStatusOk:
+		*s = ShowQrResponseStatusOk
+		return nil
+	case ShowQrResponseStatusFail:
+		*s = ShowQrResponseStatusFail
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/Slip
+type Slip struct {
+	Date         OptString           `json:"date"`
+	ApprovalCode OptString           `json:"approval_code"`
+	Rrn          OptString           `json:"rrn"`
+	Pan          OptString           `json:"pan"`
+	Amount       OptFloat32          `json:"amount"`
+	ResponseCode OptString           `json:"response_code"`
+	ResponseDesc OptString           `json:"response_desc"`
+	Aid          OptString           `json:"aid"`
+	PosEntryMode OptSlipPosEntryMode `json:"pos_entry_mode"`
+	AppLabel     OptString           `json:"app_label"`
+	Tvr          OptString           `json:"tvr"`
+	Invoice      OptString           `json:"invoice"`
+}
+
+// GetDate returns the value of Date.
+func (s *Slip) GetDate() OptString {
+	return s.Date
+}
+
+// GetApprovalCode returns the value of ApprovalCode.
+func (s *Slip) GetApprovalCode() OptString {
+	return s.ApprovalCode
+}
+
+// GetRrn returns the value of Rrn.
+func (s *Slip) GetRrn() OptString {
+	return s.Rrn
+}
+
+// GetPan returns the value of Pan.
+func (s *Slip) GetPan() OptString {
+	return s.Pan
+}
+
+// GetAmount returns the value of Amount.
+func (s *Slip) GetAmount() OptFloat32 {
+	return s.Amount
+}
+
+// GetResponseCode returns the value of ResponseCode.
+func (s *Slip) GetResponseCode() OptString {
+	return s.ResponseCode
+}
+
+// GetResponseDesc returns the value of ResponseDesc.
+func (s *Slip) GetResponseDesc() OptString {
+	return s.ResponseDesc
+}
+
+// GetAid returns the value of Aid.
+func (s *Slip) GetAid() OptString {
+	return s.Aid
+}
+
+// GetPosEntryMode returns the value of PosEntryMode.
+func (s *Slip) GetPosEntryMode() OptSlipPosEntryMode {
+	return s.PosEntryMode
+}
+
+// GetAppLabel returns the value of AppLabel.
+func (s *Slip) GetAppLabel() OptString {
+	return s.AppLabel
+}
+
+// GetTvr returns the value of Tvr.
+func (s *Slip) GetTvr() OptString {
+	return s.Tvr
+}
+
+// GetInvoice returns the value of Invoice.
+func (s *Slip) GetInvoice() OptString {
+	return s.Invoice
+}
+
+// SetDate sets the value of Date.
+func (s *Slip) SetDate(val OptString) {
+	s.Date = val
+}
+
+// SetApprovalCode sets the value of ApprovalCode.
+func (s *Slip) SetApprovalCode(val OptString) {
+	s.ApprovalCode = val
+}
+
+// SetRrn sets the value of Rrn.
+func (s *Slip) SetRrn(val OptString) {
+	s.Rrn = val
+}
+
+// SetPan sets the value of Pan.
+func (s *Slip) SetPan(val OptString) {
+	s.Pan = val
+}
+
+// SetAmount sets the value of Amount.
+func (s *Slip) SetAmount(val OptFloat32) {
+	s.Amount = val
+}
+
+// SetResponseCode sets the value of ResponseCode.
+func (s *Slip) SetResponseCode(val OptString) {
+	s.ResponseCode = val
+}
+
+// SetResponseDesc sets the value of ResponseDesc.
+func (s *Slip) SetResponseDesc(val OptString) {
+	s.ResponseDesc = val
+}
+
+// SetAid sets the value of Aid.
+func (s *Slip) SetAid(val OptString) {
+	s.Aid = val
+}
+
+// SetPosEntryMode sets the value of PosEntryMode.
+func (s *Slip) SetPosEntryMode(val OptSlipPosEntryMode) {
+	s.PosEntryMode = val
+}
+
+// SetAppLabel sets the value of AppLabel.
+func (s *Slip) SetAppLabel(val OptString) {
+	s.AppLabel = val
+}
+
+// SetTvr sets the value of Tvr.
+func (s *Slip) SetTvr(val OptString) {
+	s.Tvr = val
+}
+
+// SetInvoice sets the value of Invoice.
+func (s *Slip) SetInvoice(val OptString) {
+	s.Invoice = val
+}
+
+type SlipPosEntryMode string
+
+const (
+	SlipPosEntryModeCONTACTLESS    SlipPosEntryMode = "CONTACTLESS"
+	SlipPosEntryModeEMVCONTACTLESS SlipPosEntryMode = "EMV CONTACTLESS"
+	SlipPosEntryModeQRCODEREAD     SlipPosEntryMode = "QR CODE READ"
+)
+
+// AllValues returns all SlipPosEntryMode values.
+func (SlipPosEntryMode) AllValues() []SlipPosEntryMode {
+	return []SlipPosEntryMode{
+		SlipPosEntryModeCONTACTLESS,
+		SlipPosEntryModeEMVCONTACTLESS,
+		SlipPosEntryModeQRCODEREAD,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SlipPosEntryMode) MarshalText() ([]byte, error) {
+	switch s {
+	case SlipPosEntryModeCONTACTLESS:
+		return []byte(s), nil
+	case SlipPosEntryModeEMVCONTACTLESS:
+		return []byte(s), nil
+	case SlipPosEntryModeQRCODEREAD:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SlipPosEntryMode) UnmarshalText(data []byte) error {
+	switch SlipPosEntryMode(data) {
+	case SlipPosEntryModeCONTACTLESS:
+		*s = SlipPosEntryModeCONTACTLESS
+		return nil
+	case SlipPosEntryModeEMVCONTACTLESS:
+		*s = SlipPosEntryModeEMVCONTACTLESS
+		return nil
+	case SlipPosEntryModeQRCODEREAD:
+		*s = SlipPosEntryModeQRCODEREAD
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Ref: #/components/schemas/StatusResponse
+type StatusResponse struct {
+	Status   StatusResponseStatus `json:"status"`
+	SSlashN  string               `json:"S/N"`
+	Info     OptString            `json:"info"`
+	LastOpID OptString            `json:"last_op_id"`
+}
+
+// GetStatus returns the value of Status.
+func (s *StatusResponse) GetStatus() StatusResponseStatus {
+	return s.Status
+}
+
+// GetSSlashN returns the value of SSlashN.
+func (s *StatusResponse) GetSSlashN() string {
+	return s.SSlashN
+}
+
+// GetInfo returns the value of Info.
+func (s *StatusResponse) GetInfo() OptString {
+	return s.Info
+}
+
+// GetLastOpID returns the value of LastOpID.
+func (s *StatusResponse) GetLastOpID() OptString {
+	return s.LastOpID
+}
+
+// SetStatus sets the value of Status.
+func (s *StatusResponse) SetStatus(val StatusResponseStatus) {
+	s.Status = val
+}
+
+// SetSSlashN sets the value of SSlashN.
+func (s *StatusResponse) SetSSlashN(val string) {
+	s.SSlashN = val
+}
+
+// SetInfo sets the value of Info.
+func (s *StatusResponse) SetInfo(val OptString) {
+	s.Info = val
+}
+
+// SetLastOpID sets the value of LastOpID.
+func (s *StatusResponse) SetLastOpID(val OptString) {
+	s.LastOpID = val
+}
+
+func (*StatusResponse) getStatusRes() {}
+
+type StatusResponseStatus string
+
+const (
+	StatusResponseStatusOk   StatusResponseStatus = "ok"
+	StatusResponseStatusBusy StatusResponseStatus = "busy"
+	StatusResponseStatusFail StatusResponseStatus = "fail"
+)
+
+// AllValues returns all StatusResponseStatus values.
+func (StatusResponseStatus) AllValues() []StatusResponseStatus {
+	return []StatusResponseStatus{
+		StatusResponseStatusOk,
+		StatusResponseStatusBusy,
+		StatusResponseStatusFail,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s StatusResponseStatus) MarshalText() ([]byte, error) {
+	switch s {
+	case StatusResponseStatusOk:
+		return []byte(s), nil
+	case StatusResponseStatusBusy:
+		return []byte(s), nil
+	case StatusResponseStatusFail:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *StatusResponseStatus) UnmarshalText(data []byte) error {
+	switch StatusResponseStatus(data) {
+	case StatusResponseStatusOk:
+		*s = StatusResponseStatusOk
+		return nil
+	case StatusResponseStatusBusy:
+		*s = StatusResponseStatusBusy
+		return nil
+	case StatusResponseStatusFail:
+		*s = StatusResponseStatusFail
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

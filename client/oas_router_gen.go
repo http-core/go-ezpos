@@ -48,28 +48,21 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			break
 		}
 		switch elem[0] {
-		case '/': // Prefix: "/async/cashless/sale"
+		case '/': // Prefix: "/"
 
-			if l := len("/async/cashless/sale"); len(elem) >= l && elem[0:l] == "/async/cashless/sale" {
+			if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
 				elem = elem[l:]
 			} else {
 				break
 			}
 
 			if len(elem) == 0 {
-				switch r.Method {
-				case "POST":
-					s.handleCashlessSaleRequest([0]string{}, elemIsEscaped, w, r)
-				default:
-					s.notAllowed(w, r, "POST")
-				}
-
-				return
+				break
 			}
 			switch elem[0] {
-			case '/': // Prefix: "/"
+			case 'a': // Prefix: "async/"
 
-				if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+				if l := len("async/"); len(elem) >= l && elem[0:l] == "async/" {
 					elem = elem[l:]
 				} else {
 					break
@@ -79,9 +72,206 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 					break
 				}
 				switch elem[0] {
-				case 'c': // Prefix: "card"
+				case 'c': // Prefix: "cashless/"
 
-					if l := len("card"); len(elem) >= l && elem[0:l] == "card" {
+					if l := len("cashless/"); len(elem) >= l && elem[0:l] == "cashless/" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case 'r': // Prefix: "reversal"
+
+						if l := len("reversal"); len(elem) >= l && elem[0:l] == "reversal" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch r.Method {
+							case "POST":
+								s.handleCashlessReversalRequest([0]string{}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, "POST")
+							}
+
+							return
+						}
+
+					case 's': // Prefix: "sale"
+
+						if l := len("sale"); len(elem) >= l && elem[0:l] == "sale" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							switch r.Method {
+							case "POST":
+								s.handleCashlessSaleRequest([0]string{}, elemIsEscaped, w, r)
+							default:
+								s.notAllowed(w, r, "POST")
+							}
+
+							return
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/"
+
+							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								break
+							}
+							switch elem[0] {
+							case 'c': // Prefix: "ca"
+
+								if l := len("ca"); len(elem) >= l && elem[0:l] == "ca" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									break
+								}
+								switch elem[0] {
+								case 'n': // Prefix: "ncel"
+
+									if l := len("ncel"); len(elem) >= l && elem[0:l] == "ncel" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch r.Method {
+										case "GET":
+											s.handleCashlessSaleCancelRequest([0]string{}, elemIsEscaped, w, r)
+										default:
+											s.notAllowed(w, r, "GET")
+										}
+
+										return
+									}
+
+								case 'r': // Prefix: "rd"
+
+									if l := len("rd"); len(elem) >= l && elem[0:l] == "rd" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch r.Method {
+										case "POST":
+											s.handleCashlessSaleCardRequest([0]string{}, elemIsEscaped, w, r)
+										default:
+											s.notAllowed(w, r, "POST")
+										}
+
+										return
+									}
+
+								}
+
+							case 'q': // Prefix: "qr"
+
+								if l := len("qr"); len(elem) >= l && elem[0:l] == "qr" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "POST":
+										s.handleCashlessSaleQRRequest([0]string{}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, "POST")
+									}
+
+									return
+								}
+
+							}
+
+						}
+
+					}
+
+				case 'f': // Prefix: "fiscal"
+
+					if l := len("fiscal"); len(elem) >= l && elem[0:l] == "fiscal" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						// Leaf node.
+						switch r.Method {
+						case "GET":
+							s.handleAsyncFiscalRequest([0]string{}, elemIsEscaped, w, r)
+						default:
+							s.notAllowed(w, r, "GET")
+						}
+
+						return
+					}
+
+				}
+
+			case 's': // Prefix: "s"
+
+				if l := len("s"); len(elem) >= l && elem[0:l] == "s" {
+					elem = elem[l:]
+				} else {
+					break
+				}
+
+				if len(elem) == 0 {
+					break
+				}
+				switch elem[0] {
+				case 'a': // Prefix: "ale"
+
+					if l := len("ale"); len(elem) >= l && elem[0:l] == "ale" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						// Leaf node.
+						switch r.Method {
+						case "GET":
+							s.handleGetSaleStatusRequest([0]string{}, elemIsEscaped, w, r)
+						default:
+							s.notAllowed(w, r, "GET")
+						}
+
+						return
+					}
+
+				case 'h': // Prefix: "how/qr"
+
+					if l := len("how/qr"); len(elem) >= l && elem[0:l] == "how/qr" {
 						elem = elem[l:]
 					} else {
 						break
@@ -91,7 +281,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						// Leaf node.
 						switch r.Method {
 						case "POST":
-							s.handleCashlessSaleCardRequest([0]string{}, elemIsEscaped, w, r)
+							s.handleShowQrRequest([0]string{}, elemIsEscaped, w, r)
 						default:
 							s.notAllowed(w, r, "POST")
 						}
@@ -99,9 +289,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						return
 					}
 
-				case 'q': // Prefix: "qr"
+				case 't': // Prefix: "tatus"
 
-					if l := len("qr"); len(elem) >= l && elem[0:l] == "qr" {
+					if l := len("tatus"); len(elem) >= l && elem[0:l] == "tatus" {
 						elem = elem[l:]
 					} else {
 						break
@@ -110,10 +300,10 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 					if len(elem) == 0 {
 						// Leaf node.
 						switch r.Method {
-						case "POST":
-							s.handleCashlessSaleQRRequest([0]string{}, elemIsEscaped, w, r)
+						case "GET":
+							s.handleGetStatusRequest([0]string{}, elemIsEscaped, w, r)
 						default:
-							s.notAllowed(w, r, "POST")
+							s.notAllowed(w, r, "GET")
 						}
 
 						return
@@ -209,33 +399,21 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 			break
 		}
 		switch elem[0] {
-		case '/': // Prefix: "/async/cashless/sale"
+		case '/': // Prefix: "/"
 
-			if l := len("/async/cashless/sale"); len(elem) >= l && elem[0:l] == "/async/cashless/sale" {
+			if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
 				elem = elem[l:]
 			} else {
 				break
 			}
 
 			if len(elem) == 0 {
-				switch method {
-				case "POST":
-					r.name = CashlessSaleOperation
-					r.summary = "Безналичная продажа"
-					r.operationID = "cashlessSale"
-					r.operationGroup = ""
-					r.pathPattern = "/async/cashless/sale"
-					r.args = args
-					r.count = 0
-					return r, true
-				default:
-					return
-				}
+				break
 			}
 			switch elem[0] {
-			case '/': // Prefix: "/"
+			case 'a': // Prefix: "async/"
 
-				if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+				if l := len("async/"); len(elem) >= l && elem[0:l] == "async/" {
 					elem = elem[l:]
 				} else {
 					break
@@ -245,9 +423,177 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 					break
 				}
 				switch elem[0] {
-				case 'c': // Prefix: "card"
+				case 'c': // Prefix: "cashless/"
 
-					if l := len("card"); len(elem) >= l && elem[0:l] == "card" {
+					if l := len("cashless/"); len(elem) >= l && elem[0:l] == "cashless/" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						break
+					}
+					switch elem[0] {
+					case 'r': // Prefix: "reversal"
+
+						if l := len("reversal"); len(elem) >= l && elem[0:l] == "reversal" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							// Leaf node.
+							switch method {
+							case "POST":
+								r.name = CashlessReversalOperation
+								r.summary = "Cashless reversal"
+								r.operationID = "cashlessReversal"
+								r.operationGroup = ""
+								r.pathPattern = "/async/cashless/reversal"
+								r.args = args
+								r.count = 0
+								return r, true
+							default:
+								return
+							}
+						}
+
+					case 's': // Prefix: "sale"
+
+						if l := len("sale"); len(elem) >= l && elem[0:l] == "sale" {
+							elem = elem[l:]
+						} else {
+							break
+						}
+
+						if len(elem) == 0 {
+							switch method {
+							case "POST":
+								r.name = CashlessSaleOperation
+								r.summary = "Cashless sale"
+								r.operationID = "cashlessSale"
+								r.operationGroup = ""
+								r.pathPattern = "/async/cashless/sale"
+								r.args = args
+								r.count = 0
+								return r, true
+							default:
+								return
+							}
+						}
+						switch elem[0] {
+						case '/': // Prefix: "/"
+
+							if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+								elem = elem[l:]
+							} else {
+								break
+							}
+
+							if len(elem) == 0 {
+								break
+							}
+							switch elem[0] {
+							case 'c': // Prefix: "ca"
+
+								if l := len("ca"); len(elem) >= l && elem[0:l] == "ca" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									break
+								}
+								switch elem[0] {
+								case 'n': // Prefix: "ncel"
+
+									if l := len("ncel"); len(elem) >= l && elem[0:l] == "ncel" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch method {
+										case "GET":
+											r.name = CashlessSaleCancelOperation
+											r.summary = "Cancel cashless sale"
+											r.operationID = "cashlessSaleCancel"
+											r.operationGroup = ""
+											r.pathPattern = "/async/cashless/sale/cancel"
+											r.args = args
+											r.count = 0
+											return r, true
+										default:
+											return
+										}
+									}
+
+								case 'r': // Prefix: "rd"
+
+									if l := len("rd"); len(elem) >= l && elem[0:l] == "rd" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch method {
+										case "POST":
+											r.name = CashlessSaleCardOperation
+											r.summary = "Cashless sale by card"
+											r.operationID = "cashlessSaleCard"
+											r.operationGroup = ""
+											r.pathPattern = "/async/cashless/sale/card"
+											r.args = args
+											r.count = 0
+											return r, true
+										default:
+											return
+										}
+									}
+
+								}
+
+							case 'q': // Prefix: "qr"
+
+								if l := len("qr"); len(elem) >= l && elem[0:l] == "qr" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "POST":
+										r.name = CashlessSaleQROperation
+										r.summary = "Cashless sale by QR code"
+										r.operationID = "cashlessSaleQR"
+										r.operationGroup = ""
+										r.pathPattern = "/async/cashless/sale/qr"
+										r.args = args
+										r.count = 0
+										return r, true
+									default:
+										return
+									}
+								}
+
+							}
+
+						}
+
+					}
+
+				case 'f': // Prefix: "fiscal"
+
+					if l := len("fiscal"); len(elem) >= l && elem[0:l] == "fiscal" {
 						elem = elem[l:]
 					} else {
 						break
@@ -256,12 +602,12 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 					if len(elem) == 0 {
 						// Leaf node.
 						switch method {
-						case "POST":
-							r.name = CashlessSaleCardOperation
-							r.summary = "Безналичная продажа по карте"
-							r.operationID = "cashlessSaleCard"
+						case "GET":
+							r.name = AsyncFiscalOperation
+							r.summary = "Fiscalization request"
+							r.operationID = "asyncFiscal"
 							r.operationGroup = ""
-							r.pathPattern = "/async/cashless/sale/card"
+							r.pathPattern = "/async/fiscal"
 							r.args = args
 							r.count = 0
 							return r, true
@@ -270,9 +616,48 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						}
 					}
 
-				case 'q': // Prefix: "qr"
+				}
 
-					if l := len("qr"); len(elem) >= l && elem[0:l] == "qr" {
+			case 's': // Prefix: "s"
+
+				if l := len("s"); len(elem) >= l && elem[0:l] == "s" {
+					elem = elem[l:]
+				} else {
+					break
+				}
+
+				if len(elem) == 0 {
+					break
+				}
+				switch elem[0] {
+				case 'a': // Prefix: "ale"
+
+					if l := len("ale"); len(elem) >= l && elem[0:l] == "ale" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						// Leaf node.
+						switch method {
+						case "GET":
+							r.name = GetSaleStatusOperation
+							r.summary = "Get sale status"
+							r.operationID = "getSaleStatus"
+							r.operationGroup = ""
+							r.pathPattern = "/sale"
+							r.args = args
+							r.count = 0
+							return r, true
+						default:
+							return
+						}
+					}
+
+				case 'h': // Prefix: "how/qr"
+
+					if l := len("how/qr"); len(elem) >= l && elem[0:l] == "how/qr" {
 						elem = elem[l:]
 					} else {
 						break
@@ -282,11 +667,36 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 						// Leaf node.
 						switch method {
 						case "POST":
-							r.name = CashlessSaleQROperation
-							r.summary = "Безналичная продажа по QR-коду"
-							r.operationID = "cashlessSaleQR"
+							r.name = ShowQrOperation
+							r.summary = "Show QR code"
+							r.operationID = "showQr"
 							r.operationGroup = ""
-							r.pathPattern = "/async/cashless/sale/qr"
+							r.pathPattern = "/show/qr"
+							r.args = args
+							r.count = 0
+							return r, true
+						default:
+							return
+						}
+					}
+
+				case 't': // Prefix: "tatus"
+
+					if l := len("tatus"); len(elem) >= l && elem[0:l] == "tatus" {
+						elem = elem[l:]
+					} else {
+						break
+					}
+
+					if len(elem) == 0 {
+						// Leaf node.
+						switch method {
+						case "GET":
+							r.name = GetStatusOperation
+							r.summary = "Get terminal status"
+							r.operationID = "getStatus"
+							r.operationGroup = ""
+							r.pathPattern = "/status"
 							r.args = args
 							r.count = 0
 							return r, true

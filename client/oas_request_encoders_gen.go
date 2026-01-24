@@ -10,6 +10,20 @@ import (
 	ht "github.com/ogen-go/ogen/http"
 )
 
+func encodeCashlessReversalRequest(
+	req *ReversalRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeCashlessSaleRequest(
 	req *SaleRequest,
 	r *http.Request,
@@ -40,6 +54,20 @@ func encodeCashlessSaleCardRequest(
 
 func encodeCashlessSaleQRRequest(
 	req *SaleRequest,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeShowQrRequest(
+	req *ShowQrRequest,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

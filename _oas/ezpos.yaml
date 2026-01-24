@@ -2,7 +2,7 @@ openapi: 3.0.3
 info:
   title: Ezpos Vendotek Terminal API
   version: 1.0.0
-  description: HTTP/JSON клиент для безналичных продаж на терминале Vendotek ezpos
+  description: HTTP/JSON client for cashless sales on Vendotek ezpos terminal
   license: 
     name: "MIT"
     url: "https://opensource.org/licenses/MIT"
@@ -17,13 +17,12 @@ servers:
       port:
         default: "80"
 security:
-  - defaultApiKey: []
 paths:
   /async/cashless/sale/card:
     post:
       operationId: cashlessSaleCard
-      summary: Безналичная продажа по карте
-      description: Запускает процесс безналичной продажи по карте на терминале Vendotek 
+      summary: Cashless sale by card
+      description: Starts cashless sale process by card on Vendotek terminal 
       tags: [cashless]
       requestBody:
         required: true
@@ -33,7 +32,7 @@ paths:
               $ref: '#/components/schemas/SaleRequest'
       responses:
         '201':
-          description: Created, процесс запущен
+          description: Created, process started
           content:
             application/json:
               schema:
@@ -49,8 +48,8 @@ paths:
   /async/cashless/sale/qr:
     post:
       operationId: cashlessSaleQR
-      summary: Безналичная продажа по QR-коду
-      description: Запускает процесс безналичной продажи по QR-коду на терминале Vendotek
+      summary: Cashless sale by QR code
+      description: Starts cashless sale process by QR code on Vendotek terminal
       tags: [cashless]
       requestBody:
         required: true
@@ -76,7 +75,7 @@ paths:
   /async/cashless/sale:
     post:
       operationId: cashlessSale
-      summary: "Безналичная продажа"
+      summary: "Cashless sale"
       tags: [cashless]
       requestBody:
         required: true
@@ -99,10 +98,176 @@ paths:
           description: Conflict
         '500':
           description: Internal Error
+  /async/cashless/sale/cancel:
+    get:
+      operationId: cashlessSaleCancel
+      summary: Cancel cashless sale
+      description: Cancels an ongoing cashless sale operation by identifier
+      tags: [cashless]
+      parameters:
+        - name: id
+          in: query
+          required: true
+          description: Operation identifier
+          schema:
+            type: string
+            pattern: ^[a-zA-Z0-9]+$
+            example: "abc123"
+      responses:
+        '200':
+          description: Ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SaleResponse'
+        '400':
+          description: Bad Request
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+        '500':
+          description: Internal Error
+  /async/cashless/reversal:
+    post:
+      operationId: cashlessReversal
+      summary: Cashless reversal
+      description: Performs a refund/reversal for a cashless sale operation
+      tags: [cashless]
+      parameters:
+        - name: id
+          in: query
+          required: true
+          description: Sale operation identifier
+          schema:
+            type: string
+            pattern: ^[a-zA-Z0-9]+$
+            example: "abc123"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReversalRequest'
+      responses:
+        '200':
+          description: Ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SaleResponse'
+        '400':
+          description: Bad Request
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+        '500':
+          description: Internal Error
+  /async/fiscal:
+    get:
+      operationId: asyncFiscal
+      summary: Fiscalization request
+      description: Starts fiscalization process for an operation by unique identifier
+      tags: [fiscal]
+      parameters:
+        - name: id
+          in: query
+          required: true
+          description: Unique request identifier consisting of latin letters and digits
+          schema:
+            type: string
+            pattern: ^[a-zA-Z0-9]+$
+            example: "abc123"
+      responses:
+        '201':
+          description: Created, fiscalization process started
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FiscalResponse'
+        '400':
+          description: Bad Request
+        '404':
+          description: Not Found
+        '405':
+          description: Not Allowed
+        '409':
+          description: Conflict
+        '500':
+          description: Internal Error
+  /show/qr:
+    post:
+      operationId: showQr
+      summary: Show QR code
+      description: Displays a QR code with message on the terminal screen
+      tags: [display]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShowQrRequest'
+      responses:
+        '200':
+          description: Ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShowQrResponse'
+        '400':
+          description: Bad Request
+        '405':
+          description: Not Allowed
+        '500':
+          description: Internal Error
+  /sale:
+    get:
+      operationId: getSaleStatus
+      summary: Get sale status
+      description: Returns the current status of a sale operation by identifier
+      tags: [sale]
+      parameters:
+        - name: id
+          in: query
+          required: true
+          description: Sale operation identifier
+          schema:
+            type: string
+            pattern: ^[a-zA-Z0-9]+$
+            example: "abc123"
+      responses:
+        '200':
+          description: Ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SaleStatusResponse'
+        '400':
+          description: Bad Request
+        '404':
+          description: Not Found
+        '500':
+          description: Internal Error
+  /status:
+    get:
+      operationId: getStatus
+      summary: Get terminal status
+      description: Returns the current status of the terminal
+      tags: [terminal]
+      responses:
+        '200':
+          description: Ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatusResponse'
+        '500':
+          description: Internal Error
 components:
   securitySchemes:
     defaultApiKey:
-      description: API Key для аутентификации запросов
+      description: API Key for request authentication
       type: apiKey
       name: api-key
       in: header
@@ -113,7 +278,7 @@ components:
       properties:
         name:
           type: string
-          example: "Сникерс"
+          example: "Snickers"
         id:
           type: integer
           example: 1
@@ -153,6 +318,18 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Product'
+    ReversalRequest:
+      type: object
+      required: [amount]
+      properties:
+        amount:
+          type: number
+          format: float
+          example: 100.00
+        products:
+          type: array
+          items:
+            $ref: '#/components/schemas/Product'
     SaleResponse:
       type: object
       required: [status]
@@ -164,5 +341,120 @@ components:
         info:
           type: string
           example: "additional info"
-        additionalProp:
-          {}
+    FiscalResponse:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: ["ok", "busy", "fail"]
+          example: "ok"
+        info:
+          type: string
+          example: "additional info"
+    ShowQrRequest:
+      type: object
+      required: [message, qr]
+      properties:
+        message:
+          type: string
+          example: "Receipt"
+        qr:
+          type: string
+          example: "https://example.com/receipt/123"
+        show_time_sec:
+          type: integer
+          example: 20
+        continue_button:
+          type: boolean
+          default: false
+          example: false
+    ShowQrResponse:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: ["ok", "fail"]
+          example: "ok"
+        info:
+          type: string
+          example: "additional info"
+    SaleStatusResponse:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: ["created", "wait_for_card", "in_progress", "completed", "fiscalization", "fiscalized", "reverted", "fail"]
+          example: "completed"
+        info:
+          type: string
+          example: "additional info"
+        fiscal_qr:
+          type: string
+          example: "https://example.com/fiscal/123"
+        type:
+          type: string
+          enum: ["card", "qr"]
+          example: "card"
+        slip:
+          $ref: '#/components/schemas/Slip'
+    Slip:
+      type: object
+      properties:
+        date:
+          type: string
+          example: "240115 143052"
+        approval_code:
+          type: string
+          example: "123456"
+        rrn:
+          type: string
+          example: "123456789012"
+        pan:
+          type: string
+          example: "****1234"
+        amount:
+          type: number
+          format: float
+          example: 200.00
+        response_code:
+          type: string
+          example: "00"
+        response_desc:
+          type: string
+          example: "Approved"
+        aid:
+          type: string
+          example: "A0000000041010"
+        pos_entry_mode:
+          type: string
+          enum: ["CONTACTLESS", "EMV CONTACTLESS", "QR CODE READ"]
+          example: "CONTACTLESS"
+        app_label:
+          type: string
+          example: "VISA CREDIT"
+        tvr:
+          type: string
+          example: "0000000000"
+        invoice:
+          type: string
+          example: "000001"
+    StatusResponse:
+      type: object
+      required: [status, S/N]
+      properties:
+        status:
+          type: string
+          enum: ["ok", "busy", "fail"]
+          example: "ok"
+        S/N:
+          type: string
+          example: "SN12345678"
+        info:
+          type: string
+          example: "additional info"
+        last_op_id:
+          type: string
+          example: "10"

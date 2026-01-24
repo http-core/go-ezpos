@@ -17,3 +17,11 @@ func (s *Product) setDefaults() {
 		s.Vat.SetTo(val)
 	}
 }
+
+// setDefaults set default value of fields.
+func (s *ShowQrRequest) setDefaults() {
+	{
+		val := bool(false)
+		s.ContinueButton.SetTo(val)
+	}
+}

@@ -6,7 +6,13 @@ package ezpos
 type OperationName = string
 
 const (
-	CashlessSaleOperation     OperationName = "CashlessSale"
-	CashlessSaleCardOperation OperationName = "CashlessSaleCard"
-	CashlessSaleQROperation   OperationName = "CashlessSaleQR"
+	AsyncFiscalOperation        OperationName = "AsyncFiscal"
+	CashlessReversalOperation   OperationName = "CashlessReversal"
+	CashlessSaleOperation       OperationName = "CashlessSale"
+	CashlessSaleCancelOperation OperationName = "CashlessSaleCancel"
+	CashlessSaleCardOperation   OperationName = "CashlessSaleCard"
+	CashlessSaleQROperation     OperationName = "CashlessSaleQR"
+	GetSaleStatusOperation      OperationName = "GetSaleStatus"
+	GetStatusOperation          OperationName = "GetStatus"
+	ShowQrOperation             OperationName = "ShowQr"
 )
