@@ -493,6 +493,9 @@ func decodeGetStatusResponse(resp *http.Response) (res GetStatusRes, _ error) {
 		default:
 			return res, validate.InvalidContentType(ct)
 		}
+	case 400:
+		// Code 400.
+		return &GetStatusBadRequest{}, nil
 	case 500:
 		// Code 500.
 		return &GetStatusInternalServerError{}, nil

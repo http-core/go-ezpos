@@ -334,6 +334,12 @@ func encodeGetStatusResponse(response GetStatusRes, w http.ResponseWriter, span 
 
 		return nil
 
+	case *GetStatusBadRequest:
+		w.WriteHeader(400)
+		span.SetStatus(codes.Error, http.StatusText(400))
+
+		return nil
+
 	case *GetStatusInternalServerError:
 		w.WriteHeader(500)
 		span.SetStatus(codes.Error, http.StatusText(500))

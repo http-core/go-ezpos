@@ -16,7 +16,7 @@ servers:
         default: 198.162.0.1
       port:
         default: "80"
-security:
+security: []
 paths:
   /async/cashless/sale/card:
     post:
@@ -262,6 +262,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/StatusResponse'
+        '400':
+          description: Bad Request
         '500':
           description: Internal Error
 components:

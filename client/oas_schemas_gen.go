@@ -222,6 +222,11 @@ type GetSaleStatusNotFound struct{}
 
 func (*GetSaleStatusNotFound) getSaleStatusRes() {}
 
+// GetStatusBadRequest is response for GetStatus operation.
+type GetStatusBadRequest struct{}
+
+func (*GetStatusBadRequest) getStatusRes() {}
+
 // GetStatusInternalServerError is response for GetStatus operation.
 type GetStatusInternalServerError struct{}
 
